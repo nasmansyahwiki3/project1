@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Modul Interaktif Bahasa Arab - Bab 1: At-Ta'aruf</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter and Noto Naskh Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tone.js for placeholder audio -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-arabic {
+            font-family: 'Noto Naskh Arabic', serif;
+            direction: rtl;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .sidebar-link.active {
+            background-color: #10b981; /* emerald-500 */
+            color: white;
+            font-weight: 600;
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+        }
+        .quiz-option.correct {
+            background-color: #22c55e; /* green-500 */
+            color: white;
+        }
+        .quiz-option.incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+        }
+        .draggable {
+            cursor: grab;
+            touch-action: none; /* Important for touch drag */
+        }
+        .drop-zone {
+            border: 2px dashed #9ca3af; /* gray-400 */
+        }
+        .drop-zone.drag-over {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+        }
+        .matching-item.selected {
+            outline: 3px solid #3b82f6; /* blue-500 */
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .matching-item.matched {
+            outline: 3px solid #22c55e; /* green-500 */
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .matching-item.incorrect-match {
+            outline: 3px solid #ef4444; /* red-500 */
+        }
+        /* Ghost element for touch drag */
+        .ghost {
+            position: absolute;
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+        }
+        /* Animation for feedback */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="relative min-h-screen md:flex">
+        <!-- Mobile Nav Toggle -->
+        <div class="md:hidden flex justify-between items-center bg-white p-4 border-b">
+            <h1 class="text-lg font-bold text-emerald-600">Bab 1: At-Ta'aruf</h1>
+            <button id="mobile-menu-button" class="text-slate-500 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="bg-white w-64 min-h-screen md:h-screen md:sticky md:top-0 p-6 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out z-30 border-r border-slate-200">
+             <h1 class="text-2xl font-bold text-emerald-600 mb-2">Bab 1: Perkenalan</h1>
+            <p class="text-sm text-slate-500 mb-6">اَلتَّعَارُفُ (At-Ta'aruf)</p>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span class="text-sm font-medium text-slate-700">Progres Bab 1</span>
+                    <span id="progress-percentage" class="text-sm font-medium text-slate-700">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <nav class="flex flex-col space-y-2">
+                <a href="#home" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100 active">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Beranda
+                </a>
+                <a href="#tujuan" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    Tujuan
+                </a>
+                <a href="#materi" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v11.494m-9-5.747h18"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v11.494m-9-5.747h18"></path><path d="M19.25 12C19.25 16.0041 16.0041 19.25 12 19.25C7.99594 19.25 4.75 16.0041 4.75 12C4.75 7.99594 7.99594 4.75 12 4.75C16.0041 4.75 19.25 7.99594 19.25 12Z"></path></svg>
+                    Materi
+                </a>
+                <a href="#aktivitas" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"></path></svg>
+                    Aktivitas
+                </a>
+                <a href="#lpkpd" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    LPKPD
+                </a>
+                <a href="#bantuan" class="sidebar-link whitespace-nowrap flex items-center p-3 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.755 4 3.92 0 2.269-1.844 4.108-4.182 4.108-2.036 0-3.655-1.442-3.818-3.334L8 12.5M12 15v.01M12 19h.01"></path></svg>
+                    Bantuan
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden"></div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto">
+            <!-- Beranda Section -->
+            <section id="home" class="content-section active">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                    <div class="text-center">
+                        <h2 class="text-3xl md:text-4xl font-bold text-emerald-600 mb-2 font-arabic">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</h2>
+                        <h3 class="text-2xl md:text-3xl font-bold text-slate-800">Selamat Datang di E-Modul Bahasa Arab</h3>
+                        <p class="text-md md:text-lg text-slate-600 mt-2">Bab 1: Perkenalan (اَلتَّعَارُفُ)</p>
+                        <img src="https://placehold.co/800x400/a7f3d0/1e293b?text=Selamat+Belajar+Bahasa+Arab!" alt="Ilustrasi siswa belajar Bahasa Arab" class="mt-8 rounded-xl mx-auto shadow-lg w-full h-auto">
+                        <div class="mt-8 text-left max-w-3xl mx-auto">
+                            <h4 class="text-xl font-semibold mb-3">Ringkasan Bab</h4>
+                            <p class="text-slate-600 leading-relaxed">
+                                Halo, teman-teman! Di bab pertama ini, kita akan memulai petualangan seru belajar Bahasa Arab. Kita akan belajar cara menyapa dan berkenalan, mengenal huruf-huruf hijaiyah yang indah, dan menghafal beberapa kosakata dasar yang sering digunakan sehari-hari. Bab ini dirancang agar mudah, interaktif, dan menyenangkan!
+                            </p>
+                            <p class="text-slate-600 leading-relaxed mt-3">
+                                Durasi pembelajaran bab ini diperkirakan sekitar <strong>2-3 jam pelajaran</strong>. Siapkan semangatmu dan mari kita mulai!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Tujuan Section -->
+            <section id="tujuan" class="content-section">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-6 border-b-4 border-emerald-500 pb-3">Tujuan Pembelajaran</h2>
+                    <p class="mb-6 text-slate-600">Setelah menyelesaikan bab ini, kamu diharapkan mampu untuk:</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 bg-emerald-100 text-emerald-600 rounded-full h-8 w-8 flex items-center justify-center mr-4 mt-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Memahami Fungsi Sosial Teks</h4>
+                                <p class="text-slate-600">Mengidentifikasi fungsi sosial dari teks sederhana yang berkaitan dengan perkenalan, melibatkan tindak tutur memperkenalkan diri dan orang lain.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 bg-emerald-100 text-emerald-600 rounded-full h-8 w-8 flex items-center justify-center mr-4 mt-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Mendemonstrasikan Tindak Tutur</h4>
+                                <p class="text-slate-600">Memperagakan cara memperkenalkan diri dan orang lain, serta menanyakan asal negara/daerah menggunakan kata tanya (مَنْ - مِنْ أَيْنَ - هَلْ) secara lisan dan tulisan.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                             <div class="flex-shrink-0 bg-emerald-100 text-emerald-600 rounded-full h-8 w-8 flex items-center justify-center mr-4 mt-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Menganalisis Susunan Gramatikal</h4>
+                                <p class="text-slate-600">Menganalisis gagasan dari teks perkenalan dengan memperhatikan bentuk, makna, dan fungsi dari susunan gramatikal المبتدأ (ضمير) + الخبر.</p>
+                            </div>
+                        </li>
+                         <li class="flex items-start">
+                             <div class="flex-shrink-0 bg-emerald-100 text-emerald-600 rounded-full h-8 w-8 flex items-center justify-center mr-4 mt-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Menyajikan Hasil Analisis</h4>
+                                <p class="text-slate-600">Menyajikan hasil analisis gagasan dari teks sederhana tentang perkenalan dalam bentuk tulisan atau lisan sederhana.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Materi Section -->
+            <section id="materi" class="content-section">
+                <div class="space-y-8">
+                    <!-- Salam & Sapaan -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">1. Salam dan Sapaan (اَلتَّحِيَّاتُ)</h3>
+                        <p class="text-slate-600 mb-6">Mengucapkan salam adalah awal yang baik dalam perkenalan. Yuk, pelajari sapaan dasar dan jawabannya. Klik tombol putar untuk mendengarkan pengucapannya!</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-100">
+                                    <tr>
+                                        <th class="p-4 rounded-l-lg">Sapaan (اَلتَّحِيَّةُ)</th>
+                                        <th class="p-4">Jawaban (اَلْجَوَابُ)</th>
+                                        <th class="p-4 rounded-r-lg">Arti</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b">
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">اَلسَّلَامُ عَلَيْكُمْ</span> <button class="audio-btn ml-2" data-text="Assalaamu 'alaikum"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">وَعَلَيْكُمُ السَّلَامُ</span> <button class="audio-btn ml-2" data-text="Wa 'alaikumus salaam"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4 text-slate-600">Semoga keselamatan tercurah padamu</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">صَبَاحُ الْخَيْرِ</span> <button class="audio-btn ml-2" data-text="Shobaahul khoir"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">صَبَاحُ النُّوْرِ</span> <button class="audio-btn ml-2" data-text="Shobaahun nuur"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4 text-slate-600">Selamat Pagi</td>
+                                    </tr>
+                                     <tr class="border-b">
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">كَيْفَ حَالُكَ؟</span> <button class="audio-btn ml-2" data-text="Kaifa haaluk?"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">بِخَيْرٍ، الْحَمْدُ لِلّٰهِ</span> <button class="audio-btn ml-2" data-text="Bikhoir, alhamdulillah"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4 text-slate-600">Bagaimana kabarmu? / Baik, alhamdulillah</td>
+                                    </tr>
+                                     <tr>
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">مَا اسْمُكَ؟</span> <button class="audio-btn ml-2" data-text="Mas muk?"><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4"><span class="text-lg md:text-xl font-arabic">اسْمِي...</span> <button class="audio-btn ml-2" data-text="Ismii..."><svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button></td>
+                                        <td class="p-4 text-slate-600">Siapa namamu? / Nama saya...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Huruf Hijaiyah -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">2. Mengenal Huruf Hijaiyah (اَلْحُرُوفُ الْهِجَائِيَّةُ)</h3>
+                        <p class="text-slate-600 mb-6">Mari kita kenali 10 huruf pertama dalam abjad Arab. Dengarkan baik-baik cara melafalkannya.</p>
+                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ا</p>
+                                <p class="mt-2 font-semibold">Alif</p>
+                                <button class="audio-btn mt-2" data-text="Alif"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ب</p>
+                                <p class="mt-2 font-semibold">Ba'</p>
+                                <button class="audio-btn mt-2" data-text="Ba'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ت</p>
+                                <p class="mt-2 font-semibold">Ta'</p>
+                                <button class="audio-btn mt-2" data-text="Ta'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ث</p>
+                                <p class="mt-2 font-semibold">Tsa'</p>
+                                <button class="audio-btn mt-2" data-text="Tsa'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ج</p>
+                                <p class="mt-2 font-semibold">Jim</p>
+                                <button class="audio-btn mt-2" data-text="Jim"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ح</p>
+                                <p class="mt-2 font-semibold">Ha'</p>
+                                <button class="audio-btn mt-2" data-text="Ha'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">خ</p>
+                                <p class="mt-2 font-semibold">Kha'</p>
+                                <button class="audio-btn mt-2" data-text="Kha'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">د</p>
+                                <p class="mt-2 font-semibold">Dal</p>
+                                <button class="audio-btn mt-2" data-text="Dal"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ذ</p>
+                                <p class="mt-2 font-semibold">Dzal</p>
+                                <button class="audio-btn mt-2" data-text="Dzal"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border rounded-lg p-4 bg-slate-50">
+                                <p class="text-5xl md:text-6xl font-arabic">ر</p>
+                                <p class="mt-2 font-semibold">Ra'</p>
+                                <button class="audio-btn mt-2" data-text="Ra'"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kosakata Dasar -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">3. Kosakata Dasar (اَلْمُفْرَدَاتُ)</h3>
+                        <p class="text-slate-600 mb-6">Berikut adalah beberapa kosakata penting untuk memulai percakapan.</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                            <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">أَنَا</p>
+                                <p class="font-semibold mt-2">Anā</p>
+                                <p class="text-slate-500">Saya</p>
+                                <button class="audio-btn mt-2" data-text="Anaa"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">أَنْتَ</p>
+                                <p class="font-semibold mt-2">Anta</p>
+                                <p class="text-slate-500">Kamu (lk)</p>
+                                <button class="audio-btn mt-2" data-text="Anta"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">أَنْتِ</p>
+                                <p class="font-semibold mt-2">Anti</p>
+                                <p class="text-slate-500">Kamu (pr)</p>
+                                <button class="audio-btn mt-2" data-text="Anti"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">كِتَابٌ</p>
+                                <p class="font-semibold mt-2">Kitābun</p>
+                                <p class="text-slate-500">Buku</p>
+                                <button class="audio-btn mt-2" data-text="Kitaabun"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">مَدْرَسَةٌ</p>
+                                <p class="font-semibold mt-2">Madrasatun</p>
+                                <p class="text-slate-500">Sekolah</p>
+                                <button class="audio-btn mt-2" data-text="Madrosatun"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">طَالِبٌ</p>
+                                <p class="font-semibold mt-2">Ṭālibun</p>
+                                <p class="text-slate-500">Siswa</p>
+                                <button class="audio-btn mt-2" data-text="Thoolibun"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">طَالِبَةٌ</p>
+                                <p class="font-semibold mt-2">Ṭālibatun</p>
+                                <p class="text-slate-500">Siswi</p>
+                                <button class="audio-btn mt-2" data-text="Thoolibatun"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="border p-4 rounded-lg text-center bg-slate-50">
+                                <p class="text-3xl md:text-4xl font-arabic">اُسْتَاذٌ</p>
+                                <p class="font-semibold mt-2">Ustāżun</p>
+                                <p class="text-slate-500">Guru (lk)</p>
+                                <button class="audio-btn mt-2" data-text="Ustaadzun"><svg class="w-6 h-6 text-emerald-500 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contoh Percakapan -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">4. Contoh Percakapan (اَلْحِوَارُ)</h3>
+                        <p class="text-slate-600 mb-6">Mari kita lihat bagaimana kosakata tadi digunakan dalam percakapan nyata antara Azzam dan Naufal.</p>
+                        <div class="border rounded-lg p-4 md:p-6 bg-slate-50 space-y-4">
+                            <div class="flex items-start justify-end">
+                                <div class="bg-emerald-500 text-white p-3 rounded-lg rounded-br-none max-w-[80%]">
+                                    <p class="font-bold">Azzam:</p>
+                                    <p class="text-lg md:text-xl font-arabic">السَّلَامُ عَلَيْكُمْ.</p>
+                                    <p class="text-sm">Assalāmu ‘alaikum.</p>
+                                </div>
+                                <button class="audio-btn ml-2 flex-shrink-0" data-text="Assalaamu 'alaikum"><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="flex items-start justify-start">
+                                <button class="audio-btn mr-2 flex-shrink-0" data-text="Wa 'alaikumus salaam"><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                                <div class="bg-white p-3 rounded-lg rounded-bl-none border max-w-[80%]">
+                                    <p class="font-bold">Naufal:</p>
+                                    <p class="text-lg md:text-xl font-arabic">وَعَلَيْكُمُ السَّلَامُ.</p>
+                                    <p class="text-sm">Wa ‘alaikumus salām.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start justify-end">
+                                <div class="bg-emerald-500 text-white p-3 rounded-lg rounded-br-none max-w-[80%]">
+                                    <p class="font-bold">Azzam:</p>
+                                    <p class="text-lg md:text-xl font-arabic">اسْمِي عَزَّام. مَا اسْمُكَ؟</p>
+                                    <p class="text-sm">Ismī ‘Azzām. Mā ismuka?</p>
+                                </div>
+                                 <button class="audio-btn ml-2 flex-shrink-0" data-text="Ismii azzaam. Mas muk?"><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                             <div class="flex items-start justify-start">
+                                <button class="audio-btn mr-2 flex-shrink-0" data-text="Ismii naufal."><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                                <div class="bg-white p-3 rounded-lg rounded-bl-none border max-w-[80%]">
+                                    <p class="font-bold">Naufal:</p>
+                                    <p class="text-lg md:text-xl font-arabic">اسْمِي نَوْفَل.</p>
+                                    <p class="text-sm">Ismī Naufal.</p>
+                                </div>
+                            </div>
+                             <div class="flex items-start justify-end">
+                                <div class="bg-emerald-500 text-white p-3 rounded-lg rounded-br-none max-w-[80%]">
+                                    <p class="font-bold">Azzam:</p>
+                                    <p class="text-lg md:text-xl font-arabic">مِنْ أَيْنَ أَنْتَ يَا نَوْفَل؟</p>
+                                    <p class="text-sm">Min aina anta yā Naufal?</p>
+                                </div>
+                                <button class="audio-btn ml-2 flex-shrink-0" data-text="Min aina anta yaa naufal?"><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                            </div>
+                            <div class="flex items-start justify-start">
+                                <button class="audio-btn mr-2 flex-shrink-0" data-text="Ana min Jakarta"><svg class="w-6 h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg></button>
+                                <div class="bg-white p-3 rounded-lg rounded-bl-none border max-w-[80%]">
+                                    <p class="font-bold">Naufal:</p>
+                                    <p class="text-lg md:text-xl font-arabic">أَنَا مِنْ جَاكَرْتَا.</p>
+                                    <p class="text-sm">Anā min Jakarta.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Pembelajaran Tambahan -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-100 p-6 md:p-8 rounded-2xl shadow-sm border border-emerald-200">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-emerald-500 rounded-full p-2 mr-4 flex-shrink-0">
+                               <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h3 class="text-xl md:text-2xl font-bold text-emerald-800">5. Tonton & Pelajari Lebih Lanjut</h3>
+                        </div>
+
+                        <p class="text-slate-700 mb-6">Tonton video di bawah ini untuk melihat contoh nyata percakapan perkenalan. Video ini akan membantumu memahami intonasi dan pelafalan yang benar.</p>
+                        
+                        <!-- Responsive Video Wrapper -->
+                        <div class="w-full max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden shadow-2xl ring-4 ring-white/50 mb-6">
+                            <iframe 
+                                src="https://www.youtube.com/embed/JaxkvZ-uAl0" 
+                                title="Video Pembelajaran Bahasa Arab: Perkenalan" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen
+                                class="w-full h-full">
+                            </iframe>
+                        </div>
+
+                        <!-- Interactive Accordion -->
+                        <div class="max-w-3xl mx-auto space-y-4">
+                            <details class="bg-white/70 p-4 rounded-lg cursor-pointer group open:ring-2 open:ring-emerald-500 transition">
+                                <summary class="font-semibold text-slate-800 flex justify-between items-center">
+                                    <span>🔍 Poin Penting untuk Diperhatikan</span>
+                                    <svg class="w-5 h-5 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </summary>
+                                <div class="mt-4 text-slate-600">
+                                    <p>Saat menonton, coba perhatikan hal-hal berikut:</p>
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>Bagaimana cara penutur asli mengucapkan salam?</li>
+                                        <li>Dengarkan perbedaan pengucapan <span class="font-arabic">أَنْتَ</span> (anta) dan <span class="font-arabic">أَنْتِ</span> (anti).</li>
+                                        <li>Perhatikan ekspresi wajah dan bahasa tubuh saat berkenalan.</li>
+                                    </ul>
+                                </div>
+                            </details>
+
+                            <details class="bg-white/70 p-4 rounded-lg cursor-pointer group open:ring-2 open:ring-emerald-500 transition">
+                                <summary class="font-semibold text-slate-800 flex justify-between items-center">
+                                    <span>✍️ Latihan Mandiri</span>
+                                     <svg class="w-5 h-5 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </summary>
+                                <div class="mt-4 text-slate-600">
+                                    <p class="mb-2">Setelah menonton, coba jawab pertanyaan ini untuk dirimu sendiri: Apa satu hal baru yang kamu pelajari dari video ini?</p>
+                                    <textarea class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-400" rows="2" placeholder="Tulis refleksimu di sini..."></textarea>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Aktivitas Interaktif Section -->
+            <section id="aktivitas" class="content-section">
+                <div class="space-y-8">
+                    <!-- Latihan Pengucapan -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">Aktivitas 1: Latihan Pengucapan</h3>
+                        <p class="text-slate-600 mb-6">Sekarang giliranmu! Coba ucapkan kata-kata berikut. Dengarkan suara asli, lalu rekam suaramu dan bandingkan.</p>
+                        <div id="pronunciation-status" class="mb-4 p-3 rounded-lg text-sm hidden"></div>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                <span class="text-xl md:text-2xl font-arabic">صَدِيْقِيْ</span>
+                                <div class="flex items-center space-x-2">
+                                    <button class="audio-btn p-2 rounded-full hover:bg-slate-100" data-text="Shodiiqii" aria-label="Dengarkan suara asli">
+                                        <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0m-12.728 0l12.728 12.728"></path></svg>
+                                    </button>
+                                    <button class="record-btn p-2 rounded-full hover:bg-slate-100" aria-label="Mulai/Hentikan Rekaman">
+                                        <svg class="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8h-1a6 6 0 11-12 0H3a7.001 7.001 0 006 6.93V17H7a1 1 0 100 2h6a1 1 0 100-2h-2v-2.07z" clip-rule="evenodd"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <audio controls class="w-full hidden" id="audio-playback"></audio>
+                        </div>
+                    </div>
+
+                    <!-- Drag and Drop -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">Aktivitas 2: Susun Kata</h3>
+                        <p class="text-slate-600 mb-6">Tarik dan letakkan huruf-huruf di bawah ini ke dalam kotak yang benar untuk membentuk kata "Buku" (كِتَابٌ).</p>
+                        <div id="drag-drop-container" class="text-center">
+                            <div id="drop-zones" class="flex justify-center items-center gap-2 mb-6" dir="rtl">
+                                <div class="drop-zone w-16 h-20 md:w-20 md:h-24 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" data-correct="ك"></div>
+                                <div class="drop-zone w-16 h-20 md:w-20 md:h-24 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" data-correct="ت"></div>
+                                <div class="drop-zone w-16 h-20 md:w-20 md:h-24 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" data-correct="ا"></div>
+                                <div class="drop-zone w-16 h-20 md:w-20 md:h-24 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" data-correct="ب"></div>
+                            </div>
+                            <div id="drag-letters" class="flex justify-center items-center gap-4 flex-wrap">
+                                <div class="draggable bg-emerald-100 text-emerald-800 w-16 h-16 md:w-20 md:h-20 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" draggable="true" data-letter="ب">ب</div>
+                                <div class="draggable bg-emerald-100 text-emerald-800 w-16 h-16 md:w-20 md:h-20 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" draggable="true" data-letter="ك">ك</div>
+                                <div class="draggable bg-emerald-100 text-emerald-800 w-16 h-16 md:w-20 md:h-20 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" draggable="true" data-letter="ا">ا</div>
+                                <div class="draggable bg-emerald-100 text-emerald-800 w-16 h-16 md:w-20 md:h-20 rounded-lg flex justify-center items-center text-4xl md:text-5xl font-arabic" draggable="true" data-letter="ت">ت</div>
+                            </div>
+                            <p id="drag-feedback" class="mt-4 font-semibold"></p>
+                            <button id="reset-drag-drop" class="mt-2 bg-slate-200 px-4 py-2 rounded-lg text-sm hover:bg-slate-300">Ulangi</button>
+                        </div>
+                    </div>
+
+                    <!-- Matching Game -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">Aktivitas 3: Jodohkan Kata dan Gambar</h3>
+                        <p class="text-slate-600 mb-6">Klik pada gambar lalu klik pada kata yang sesuai untuk menjodohkannya.</p>
+                        <div id="matching-game-container" class="grid grid-cols-2 gap-4 md:gap-6">
+                            <div id="matching-images" class="space-y-4">
+                                <img src="https://placehold.co/200x150/e0f2f1/1e293b?text=Sekolah" alt="Sekolah" class="matching-item rounded-lg cursor-pointer w-full object-cover" data-match="1">
+                                <img src="https://placehold.co/200x150/d1fae5/1e293b?text=Siswa" alt="Siswa" class="matching-item rounded-lg cursor-pointer w-full object-cover" data-match="2">
+                                <img src="https://placehold.co/200x150/fef3c7/1e293b?text=Buku" alt="Buku" class="matching-item rounded-lg cursor-pointer w-full object-cover" data-match="3">
+                            </div>
+                            <div id="matching-words" class="space-y-4 flex flex-col justify-around">
+                                <div class="matching-item p-4 border rounded-lg text-center cursor-pointer text-2xl md:text-3xl font-arabic bg-slate-50" data-match="2">طَالِبٌ</div>
+                                <div class="matching-item p-4 border rounded-lg text-center cursor-pointer text-2xl md:text-3xl font-arabic bg-slate-50" data-match="3">كِتَابٌ</div>
+                                <div class="matching-item p-4 border rounded-lg text-center cursor-pointer text-2xl md:text-3xl font-arabic bg-slate-50" data-match="1">مَدْرَسَةٌ</div>
+                            </div>
+                        </div>
+                         <p id="matching-feedback" class="mt-4 font-semibold text-center"></p>
+                    </div>
+
+                    <!-- Kuis Formatif -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl md:text-2xl font-bold mb-4">Aktivitas 4: Kuis Cepat</h3>
+                        <p class="text-slate-600 mb-6">Waktunya menguji pemahamanmu! Jawablah pertanyaan-pertanyaan berikut.</p>
+                        <div id="quiz-container"></div>
+                        <div id="quiz-result" class="mt-6 text-center"></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- LPKPD Section -->
+            <section id="lpkpd" class="content-section">
+                 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-6 border-b-4 border-emerald-500 pb-3">LPKPD (Lembar Penilaian Kinerja Peserta Didik)</h2>
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-semibold mb-3">Tugas Proyek Mini: Video Perkenalan Diri</h3>
+                            <p class="text-slate-600 leading-relaxed mb-4">
+                                Buatlah sebuah video perkenalan diri singkat berdurasi <strong>30-60 detik</strong>. Dalam video tersebut, kamu harus:
+                            </p>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>Memulai dengan salam pembuka (اَلسَّلَامُ عَلَيْكُمْ).</li>
+                                <li>Menyebutkan nama lengkapmu (اسْمِي...).</li>
+                                <li>Menyatakan statusmu sebagai siswa (أَنَا طَالِبٌ) atau siswi (أَنَا طَالِبَةٌ).</li>
+                                <li>Mengakhiri dengan salam penutup (شُكْرًا / إِلَى اللِّقَاءِ).</li>
+                            </ul>
+                            <p class="mt-4 text-sm text-slate-500">Kumpulkan video kepada gurumu sesuai instruksi yang diberikan.</p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-semibold mb-4">Rubrik Penilaian Proyek</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full bg-white border">
+                                    <thead class="bg-slate-100">
+                                        <tr>
+                                            <th class="py-2 px-4 border-b text-left">Kriteria</th>
+                                            <th class="py-2 px-4 border-b text-left">Sangat Baik (4)</th>
+                                            <th class="py-2 px-4 border-b text-left">Baik (3)</th>
+                                            <th class="py-2 px-4 border-b text-left">Cukup (2)</th>
+                                            <th class="py-2 px-4 border-b text-left">Perlu Berlatih (1)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-slate-700 text-sm">
+                                        <tr>
+                                            <td class="py-2 px-4 border-b font-semibold">Kefasihan (Makhraj)</td>
+                                            <td class="py-2 px-4 border-b">Semua kata diucapkan dengan makhraj yang benar dan jelas.</td>
+                                            <td class="py-2 px-4 border-b">Sebagian besar kata diucapkan dengan benar.</td>
+                                            <td class="py-2 px-4 border-b">Beberapa kata salah ucap.</td>
+                                            <td class="py-2 px-4 border-b">Banyak kata salah ucap.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-4 border-b font-semibold">Kelancaran</td>
+                                            <td class="py-2 px-4 border-b">Berbicara lancar tanpa jeda yang tidak perlu.</td>
+                                            <td class="py-2 px-4 border-b">Berbicara cukup lancar, ada sedikit jeda.</td>
+                                            <td class="py-2 px-4 border-b">Berbicara terbata-bata.</td>
+                                            <td class="py-2 px-4 border-b">Sangat terbata-bata.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-4 border-b font-semibold">Kelengkapan Isi</td>
+                                            <td class="py-2 px-4 border-b">Mencakup semua 4 elemen yang diminta.</td>
+                                            <td class="py-2 px-4 border-b">Mencakup 3 elemen.</td>
+                                            <td class="py-2 px-4 border-b">Mencakup 2 elemen.</td>
+                                            <td class="py-2 px-4 border-b">Mencakup 1 elemen.</td>
+                                        </tr>
+                                         <tr>
+                                            <td class="py-2 px-4 border-b font-semibold">Kepercayaan Diri</td>
+                                            <td class="py-2 px-4 border-b">Tampil sangat percaya diri dan ekspresif.</td>
+                                            <td class="py-2 px-4 border-b">Tampil cukup percaya diri.</td>
+                                            <td class="py-2 px-4 border-b">Terlihat sedikit ragu-ragu.</td>
+                                            <td class="py-2 px-4 border-b">Terlihat sangat gugup/malu.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+            
+            <!-- Bantuan Section -->
+            <section id="bantuan" class="content-section">
+                 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-6">Petunjuk & Bantuan</h2>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-semibold">Bagaimana Cara Menggunakan E-Modul Ini?</h3>
+                            <p class="text-slate-600 mt-2">Gunakan menu di samping (atau di pojok atas pada tampilan HP) untuk berpindah antar bagian. Pelajari materi terlebih dahulu, lalu kerjakan aktivitas interaktif untuk melatih pemahamanmu.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Fitur Rekaman Suara Tidak Berfungsi?</h3>
+                            <p class="text-slate-600 mt-2">Pastikan kamu mengizinkan browser untuk mengakses mikrofon saat diminta. Jika tidak sengaja menolak, kamu bisa mengubahnya di pengaturan situs pada browser-mu.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Integrasi ke LMS (Untuk Guru)</h3>
+                            <p class="text-slate-600 mt-2">File <code>e-modul-bab1.html</code> ini bersifat mandiri. Anda dapat mengunggahnya langsung ke LMS yang mendukung konten HTML (seperti Moodle, Google Classroom, dll) sebagai "File" atau "Halaman". Alternatif lain, Anda bisa meng-host file ini di hosting statis (seperti GitHub Pages, Netlify, Vercel) dan menyematkannya di LMS menggunakan iframe atau sebagai tautan eksternal.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+(function() {
+    // --- State Management ---
+    const totalSections = 4; // Materi, 3 Aktivitas (Pronunciation, DragDrop, Matching, Quiz)
+    const completedSections = new Set();
+
+    // --- Mobile Navigation ---
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    
+    function toggleSidebar() {
+        sidebar.classList.toggle('-translate-x-full');
+        sidebarOverlay.classList.toggle('hidden');
+    }
+
+    mobileMenuButton.addEventListener('click', toggleSidebar);
+    sidebarOverlay.addEventListener('click', toggleSidebar);
+
+
+    // --- Navigation ---
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const contentSections = document.querySelectorAll('.content-section');
+
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href').substring(1);
+            
+            contentSections.forEach(section => section.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+
+            sidebarLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+
+            // Close sidebar on mobile after navigation
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        });
+    });
+
+    // --- Audio Playback with Tone.js ---
+    const synth = new Tone.Synth().toDestination();
+    const audioButtons = document.querySelectorAll('.audio-btn');
+    const notes = { 'a': 'C4', 'b': 'C#4', 'c': 'D4', 'd': 'D#4', 'e': 'E4', 'f': 'F4', 'g': 'F#4', 'h': 'G4', 'i': 'G#4', 'j': 'A4', 'k': 'A#4', 'l': 'B4', 'm': 'C5', 'n': 'C#5', 'o': 'D5', 'p': 'D#5', 'q': 'E5', 'r': 'F5', 's': 'F#5', 't': 'G5', 'u': 'G#5', 'v': 'A5', 'w': 'A#5', 'x': 'B5', 'y': 'C6', 'z': 'C#6', ' ': null };
+    
+    audioButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const textToPlay = button.dataset.text.toLowerCase();
+            const now = Tone.now();
+            let time = now;
+            for (let i = 0; i < textToPlay.length; i++) {
+                const char = textToPlay[i];
+                if (notes[char]) {
+                    synth.triggerAttackRelease(notes[char], "8n", time);
+                    time += 0.15;
+                }
+            }
+        });
+    });
+
+    // --- Progress Bar Update ---
+    function updateProgress(sectionKey) {
+        if (!completedSections.has(sectionKey)) {
+            completedSections.add(sectionKey);
+            const progress = (completedSections.size / totalSections) * 100;
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercentage = document.getElementById('progress-percentage');
+            progressBar.style.width = `${progress}%`;
+            progressPercentage.textContent = `${Math.round(progress)}%`;
+        }
+    }
+
+    // --- Pronunciation Practice ---
+    const recordBtn = document.querySelector('.record-btn');
+    const audioPlayback = document.getElementById('audio-playback');
+    const pronunciationStatus = document.getElementById('pronunciation-status');
+    let mediaRecorder;
+    let audioChunks = [];
+
+    if(recordBtn) {
+        recordBtn.addEventListener('click', async () => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                recordBtn.classList.remove('animate-pulse', 'bg-red-100');
+                pronunciationStatus.textContent = "Rekaman selesai. Putar ulang di bawah.";
+                pronunciationStatus.classList.replace('bg-blue-100', 'bg-green-100');
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        audioPlayback.src = audioUrl;
+                        audioPlayback.classList.remove('hidden');
+                        updateProgress('pronunciation');
+                    };
+
+                    mediaRecorder.start();
+                    recordBtn.classList.add('animate-pulse', 'bg-red-100');
+                    pronunciationStatus.textContent = "Merekam... Klik lagi untuk berhenti.";
+                    pronunciationStatus.classList.remove('hidden', 'bg-red-100', 'bg-green-100');
+                    pronunciationStatus.classList.add('bg-blue-100', 'text-blue-800');
+
+                } catch (error) {
+                    pronunciationStatus.textContent = "Izin mikrofon ditolak atau tidak ditemukan. Mohon izinkan akses mikrofon.";
+                    pronunciationStatus.classList.remove('hidden');
+                    pronunciationStatus.classList.add('bg-red-100', 'text-red-800');
+                    console.error("Error accessing microphone:", error);
+                }
+            }
+        });
+    }
+
+    // --- Drag and Drop (with Touch Support) ---
+    const draggables = document.querySelectorAll('.draggable');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    const resetDragBtn = document.getElementById('reset-drag-drop');
+    const dragFeedback = document.getElementById('drag-feedback');
+    let draggedItem = null;
+    let ghost = null;
+
+    function initDragDrop() {
+        // Mouse Events
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+                setTimeout(() => e.target.style.opacity = '0.5', 0);
+            });
+            draggable.addEventListener('dragend', (e) => {
+                setTimeout(() => {
+                    e.target.style.opacity = '1';
+                    draggedItem = null;
+                }, 0);
+            });
+
+            // Touch Events
+            draggable.addEventListener('touchstart', touchStart);
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+            zone.addEventListener('dragleave', () => { zone.classList.remove('drag-over'); });
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                if (draggedItem && zone.children.length === 0) {
+                    zone.appendChild(draggedItem);
+                    draggedItem.setAttribute('draggable', 'false');
+                    draggedItem.style.cursor = 'default';
+                    draggedItem.classList.remove('draggable');
+                    draggedItem.classList.add('bg-slate-200');
+                    checkDragDropCompletion();
+                }
+            });
+        });
+    }
+
+    function touchStart(e) {
+        draggedItem = e.target;
+        
+        ghost = draggedItem.cloneNode(true);
+        ghost.classList.add('ghost');
+        document.body.appendChild(ghost);
+
+        const touch = e.touches[0];
+        moveGhost(touch.pageX, touch.pageY);
+        draggedItem.style.opacity = '0.5';
+
+        document.addEventListener('touchmove', touchMove, { passive: false });
+        document.addEventListener('touchend', touchEnd);
+    }
+
+    function touchMove(e) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        moveGhost(touch.pageX, touch.pageY);
+
+        dropZones.forEach(zone => {
+            const rect = zone.getBoundingClientRect();
+            if (touch.clientX > rect.left && touch.clientX < rect.right &&
+                touch.clientY > rect.top && touch.clientY < rect.bottom) {
+                zone.classList.add('drag-over');
+            } else {
+                zone.classList.remove('drag-over');
+            }
+        });
+    }
+    
+    function touchEnd(e) {
+        const touch = e.changedTouches[0];
+        const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+
+        if (dropTarget && dropTarget.classList.contains('drop-zone') && dropTarget.children.length === 0) {
+            dropTarget.appendChild(draggedItem);
+            draggedItem.setAttribute('draggable', 'false');
+            draggedItem.style.cursor = 'default';
+            draggedItem.classList.remove('draggable');
+            draggedItem.classList.add('bg-slate-200');
+            checkDragDropCompletion();
+        }
+        
+        draggedItem.style.opacity = '1';
+        draggedItem = null;
+        
+        document.body.removeChild(ghost);
+        ghost = null;
+        
+        dropZones.forEach(zone => zone.classList.remove('drag-over'));
+        
+        document.removeEventListener('touchmove', touchMove);
+        document.removeEventListener('touchend', touchEnd);
+    }
+
+    function moveGhost(x, y) {
+        if (ghost) {
+            ghost.style.left = `${x}px`;
+            ghost.style.top = `${y}px`;
+        }
+    }
+
+    function checkDragDropCompletion() {
+        let correct = true;
+        let completed = true;
+        dropZones.forEach(zone => {
+            if (zone.children.length === 0) {
+                completed = false;
+            } else {
+                if (zone.children[0].dataset.letter !== zone.dataset.correct) {
+                    correct = false;
+                }
+            }
+        });
+        
+        if (completed) {
+            if (correct) {
+                dragFeedback.textContent = 'Bagus sekali! Kamu berhasil! (مُمْتَازٌ)';
+                dragFeedback.className = 'mt-4 font-semibold text-green-600';
+                updateProgress('dragdrop');
+            } else {
+                dragFeedback.textContent = 'Oops, urutannya belum benar. Coba lagi!';
+                dragFeedback.className = 'mt-4 font-semibold text-red-600';
+            }
+        }
+    }
+
+    resetDragBtn.addEventListener('click', () => {
+        const letterContainer = document.getElementById('drag-letters');
+        dropZones.forEach(zone => {
+            if(zone.children.length > 0) {
+                const child = zone.children[0];
+                child.setAttribute('draggable', 'true');
+                child.style.cursor = 'grab';
+                child.classList.add('draggable');
+                child.classList.remove('bg-slate-200');
+                child.classList.add('bg-emerald-100', 'text-emerald-800');
+                letterContainer.appendChild(child);
+            }
+        });
+        dragFeedback.textContent = '';
+    });
+    
+    initDragDrop();
+
+
+    // --- Matching Game ---
+    const matchingItems = document.querySelectorAll('.matching-item');
+    const matchingFeedback = document.getElementById('matching-feedback');
+    let selectedItems = [];
+
+    matchingItems.forEach(item => {
+        item.addEventListener('click', () => {
+            if (item.classList.contains('matched') || selectedItems.length >= 2) return;
+            
+            item.classList.add('selected');
+            selectedItems.push(item);
+            
+            if (selectedItems.length === 2) {
+                checkMatch();
+            }
+        });
+    });
+
+    function checkMatch() {
+        const [item1, item2] = selectedItems;
+        if (item1.dataset.match === item2.dataset.match) {
+            item1.classList.add('matched');
+            item2.classList.add('matched');
+            matchingFeedback.textContent = 'Benar!';
+            matchingFeedback.className = 'mt-4 font-semibold text-center text-green-600';
+             if (document.querySelectorAll('.matching-item.matched').length === matchingItems.length) {
+                matchingFeedback.textContent = 'Selamat, kamu menyelesaikan permainan ini!';
+                updateProgress('matching');
+            }
+        } else {
+            item1.classList.add('incorrect-match');
+            item2.classList.add('incorrect-match');
+            matchingFeedback.textContent = 'Kurang tepat, coba lagi.';
+            matchingFeedback.className = 'mt-4 font-semibold text-center text-red-600';
+        }
+        
+        setTimeout(() => {
+            item1.classList.remove('selected', 'incorrect-match');
+            item2.classList.remove('selected', 'incorrect-match');
+            selectedItems = [];
+            if(item1.dataset.match !== item2.dataset.match){
+                matchingFeedback.textContent = '';
+            }
+        }, 1000);
+    }
+
+    // --- Quiz ---
+    const quizContainer = document.getElementById('quiz-container');
+    const quizResult = document.getElementById('quiz-result');
+    const quizData = [
+        {
+            question: "Apa jawaban dari sapaan 'صَبَاحُ الْخَيْرِ'?",
+            options: ["صَبَاحُ النُّوْرِ", "مَسَاءُ النُّوْرِ", "وَعَلَيْكُمُ السَّلَامُ"],
+            answer: "صَبَاحُ النُّوْرِ",
+            explanation: "'صَبَاحُ النُّوْرِ' adalah jawaban yang benar untuk 'Selamat Pagi'."
+        },
+        {
+            question: "Kata 'أَنَا' dalam bahasa Indonesia berarti...",
+            options: ["Kamu (lk)", "Dia (pr)", "Saya"],
+            answer: "Saya",
+            explanation: "'أَنَا' (Anā) berarti 'Saya'."
+        },
+        {
+            question: "Lengkapi kalimat: مَا اسْمُكَ؟ ... عَزَّام.",
+            type: "fill",
+            answer: "اسْمِي",
+            explanation: "Untuk menjawab 'Siapa namamu?', gunakan 'اسْمِي' (Namaku)."
+        },
+         {
+            question: "Bahasa Arab dari 'Sekolah' adalah...",
+            options: ["كِتَابٌ", "مَدْرَسَةٌ", "طَالِبٌ"],
+            answer: "مَدْرَسَةٌ",
+            explanation: "'مَدْرَسَةٌ' (Madrasatun) berarti 'Sekolah'."
+        }
+    ];
+
+    function buildQuiz() {
+        let output = '';
+        quizData.forEach((currentQuestion, questionNumber) => {
+            if (currentQuestion.type === 'fill') {
+                 output += `
+                    <div class="mb-6" data-q-index="${questionNumber}">
+                        <p class="font-semibold mb-3">${questionNumber + 1}. ${currentQuestion.question}</p>
+                        <input type="text" class="font-arabic text-xl text-right border-2 rounded-lg p-2 w-full focus:outline-none focus:border-emerald-500 quiz-input">
+                        <div class="quiz-feedback text-sm mt-2"></div>
+                    </div>
+                `;
+            } else {
+                let optionsHtml = '';
+                currentQuestion.options.forEach(option => {
+                    optionsHtml += `<button class="quiz-option text-left w-full p-3 border rounded-lg hover:bg-slate-100">${option}</button>`;
+                });
+
+                output += `
+                    <div class="mb-6" data-q-index="${questionNumber}">
+                        <p class="font-semibold mb-3">${questionNumber + 1}. ${currentQuestion.question}</p>
+                        <div class="space-y-2">${optionsHtml}</div>
+                        <div class="quiz-feedback text-sm mt-2"></div>
+                    </div>
+                `;
+            }
+        });
+        output += '<button id="submit-quiz" class="w-full bg-emerald-500 text-white font-bold py-3 rounded-lg hover:bg-emerald-600 transition-colors">Kirim Jawaban</button>';
+        quizContainer.innerHTML = output;
+        addQuizListeners();
+    }
+
+    function addQuizListeners() {
+        const options = quizContainer.querySelectorAll('.quiz-option');
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                const parentOptions = option.parentElement;
+                parentOptions.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        document.getElementById('submit-quiz').addEventListener('click', showQuizResults);
+    }
+    
+    function showQuizResults() {
+        let numCorrect = 0;
+        const questionDivs = quizContainer.querySelectorAll('[data-q-index]');
+
+        questionDivs.forEach(div => {
+            const qIndex = parseInt(div.dataset.qIndex);
+            const questionData = quizData[qIndex];
+            const feedbackEl = div.querySelector('.quiz-feedback');
+            
+            if (questionData.type === 'fill') {
+                const inputEl = div.querySelector('.quiz-input');
+                const userAnswer = inputEl.value.trim();
+                if (userAnswer === questionData.answer) {
+                    numCorrect++;
+                    inputEl.classList.add('border-green-500', 'bg-green-50');
+                    feedbackEl.innerHTML = `<p class="text-green-600">Benar! ${questionData.explanation}</p>`;
+                } else {
+                    inputEl.classList.add('border-red-500', 'bg-red-50');
+                    feedbackEl.innerHTML = `<p class="text-red-600">Kurang tepat. Jawaban yang benar adalah <span class="font-bold font-arabic">${questionData.answer}</span>. ${questionData.explanation}</p>`;
+                }
+            } else {
+                const selectedOption = div.querySelector('.quiz-option.selected');
+                const allOptions = div.querySelectorAll('.quiz-option');
+                
+                allOptions.forEach(opt => {
+                    if(opt.textContent === questionData.answer) {
+                        opt.classList.add('correct');
+                    }
+                });
+
+                if (selectedOption) {
+                    if (selectedOption.textContent === questionData.answer) {
+                        numCorrect++;
+                        selectedOption.classList.add('correct');
+                        feedbackEl.innerHTML = `<p class="text-green-600">Benar! ${questionData.explanation}</p>`;
+                    } else {
+                        selectedOption.classList.add('incorrect');
+                        feedbackEl.innerHTML = `<p class="text-red-600">Kurang tepat. ${questionData.explanation}</p>`;
+                    }
+                } else {
+                    feedbackEl.innerHTML = `<p class="text-amber-600">Kamu belum menjawab pertanyaan ini.</p>`;
+                }
+            }
+        });
+
+        const score = Math.round((numCorrect / quizData.length) * 100);
+        quizResult.innerHTML = `
+            <h4 class="text-xl font-bold">Hasil Kuis</h4>
+            <p class="text-lg mt-2">Kamu benar ${numCorrect} dari ${quizData.length} pertanyaan.</p>
+            <p class="text-3xl font-bold mt-2 ${score >= 75 ? 'text-green-600' : 'text-amber-600'}">Skor: ${score}</p>
+        `;
+        document.getElementById('submit-quiz').style.display = 'none';
+        updateProgress('quiz');
+    }
+
+    buildQuiz();
+
+})();
+</script>
+
+</body>
+</html>
+
